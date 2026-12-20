@@ -47,7 +47,7 @@
 </div>
 
 <div class="step">
-  <span class="step-num">3</span> Upload the Excel file containing the kiln sheet data.
+  <span class="step-num">3</span> Upload the Excel file containing the kiln sheet data. For a blank one, click <strong>Download Template</strong>: its second sheet, <strong>Allowed values</strong>, lists every Type, Size and artist.
 </div>
 
 <div class="step">
@@ -63,8 +63,32 @@ Make sure the Excel file follows the expected column format: keep both header ro
 </div>
 
 <div class="note">
-<strong>A piece that already exists</strong> has its details updated (name, size, artists, cost) and nothing else. Its price is <strong>not</strong> changed, because once an item is in Sage, Sage owns the price: change it in Sage and the tills follow within 15 minutes. No quantity is added either, because there is only ever one of each ceramics piece. The log says <em>Price NOT changed</em> or <em>Quantity NOT added</em> for such rows. If a stock figure is wrong, fix it with a Stock Entry or a transfer.
+<strong>Type</strong> (the third column) uses Sage's own categories, for example <em>Boxes</em> or <em>Bowls Small</em>. It fills the Item Category too and goes to Sage. A word Sage does not have is not used, and the row is listed under <strong>Download Issues</strong>.
 </div>
+
+<div class="note">
+Big sheets: upload the whole sheet in one go. Up to 300 pieces import while you wait. A bigger sheet shows QUEUED in the import log and is imported in the background: carry on working, and a notification (the bell at the top left) tells you when it is done.
+</div>
+
+<div class="note">
+<strong>A piece that already exists</strong> has its details updated (name, type, size, artists, measurements, cost, wholesale price). Its retail price is <strong>not</strong> changed, because once an item is in Sage, Sage owns the retail price: change it in Sage and the tills follow within 15 minutes. No quantity is added either, because there is only ever one of each ceramics piece. The log says so for such rows. If a stock figure is wrong, fix it with a Stock Entry or a transfer.
+</div>
+
+<h2>Correcting pieces that already exist</h2>
+
+<div class="step">
+  <span class="step-num">1</span> On a new Kiln Sheet Importer click <strong>Download Current Items</strong> and choose <strong>Only items with stock</strong> or <strong>All items</strong>. Rows with something missing are yellow, and the last column, <span class="field">check</span>, says what.
+</div>
+
+<div class="step">
+  <span class="step-num">2</span> Fill in or correct the values. Leave a cell empty to keep what the piece has. Prices, cost and quantity are left out on purpose.
+</div>
+
+<div class="step">
+  <span class="step-num">3</span> Tick <strong>Update Only</strong>, attach the sheet and click <strong>Save</strong>. Only the pieces you changed are updated, nothing is created and no stock moves. Type, artists and measurements also go to Sage.
+</div>
+
+<p>Download a fresh sheet each time you start: an older sheet carries the values of that day.</p>
 
 <a class="back-link" href="/desk/nest-home">&larr; Back to Nest Home</a>
 

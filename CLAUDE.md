@@ -49,3 +49,15 @@ Tile label "Sales Persons" -> slug `sales-persons` -> file `public/help/sales-pe
   The Client Script "Home Fashion Importer - Download Template" asks All items / Only items with
   stock; update it on the site only AFTER this version is deployed (the old api has no in_stock).
   Help page import-home-fashion.html updated to match.
+
+## Ardmore Kiln Sheet importer (0.0.16, 20 Dec 2026)
+
+- `api.download_kiln_sheet(current=0, in_stock=0)`: the same two buttons for Ceramics, in the kiln sheet's own
+  layout. That importer reads by column POSITION: never move a column in `KILN_HEADERS`.
+- **Type is the one field for a ceramic, in Sage's words** (Russell). Item Category (`item_group`, Sage's category)
+  is hidden on ceramics and follows Type. Home and Fashion don't use Type.
+- `home_fashion_import.py` runs big kiln sheets too (over 300 rows with a code), same flags.
+- Site side: Server Scripts "Kiln Sheet Importer - Import" and "Item - Ceramics Type", Client Scripts "Item - Ceramics
+  Type" and "Kiln Sheet Importer - Download Template". Copies, and the BEFORE versions for a rollback, live in
+  `CoWork_Helper/sites/ardmore-kiln-download-2026-12-20/`.
+- Order matters: deploy this version first, then update the kiln import script and add the buttons.

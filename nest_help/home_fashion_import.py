@@ -1,4 +1,5 @@
-"""Big Home/Fashion import sheets run in the background (Ardmore, ticket 0165).
+"""Big import sheets run in the background (Ardmore, ticket 0165): Home Fashion Importer, and since
+0.0.16 Kiln Sheet Importer, whose Server Script ("Kiln Sheet Importer - Import") uses the same flags.
 
 The importer's own Server Script ("Home Fashion Importer - Import", Before Save) does
 the work inside the Save request. A sheet of more than 300 rows would run past the
@@ -16,7 +17,7 @@ is done or has failed.
 import frappe
 from frappe.utils import strip_html
 
-DOCTYPE = "Home Fashion Importer"
+DOCTYPE = "Home Fashion Importer"  # what a job queued before 0.0.16 meant
 
 
 def queue_big_import(doc, method=None):
@@ -27,16 +28,17 @@ def queue_big_import(doc, method=None):
         "nest_help.home_fashion_import.run_import",
         queue="long",
         timeout=3600,
-        job_id=f"nest_hfi::{doc.name}",
+        job_id=f"nest_hfi::{doc.name}",  # the two importers number differently (HFI-, KSI-)
         deduplicate=True,
         enqueue_after_commit=True,
         name=doc.name,
+        doctype=doc.doctype,
     )
 
 
-def run_import(name):
+def run_import(name, doctype=DOCTYPE):
     """Background job: import every row of a queued sheet, then tell the user."""
-    doc = frappe.get_doc(DOCTYPE, name)
+    doc = frappe.get_doc(doctype, name)
     if doc.imported:
         return
 
@@ -47,26 +49,27 @@ def run_import(name):
     except Exception as e:  # noqa: BLE001 - any failure must reach the user, not die in the worker
         # The whole import is one transaction, so a failure leaves every item as it was.
         frappe.db.rollback()
-        frappe.log_error(title=f"Home Fashion import {name} failed")
+        frappe.log_error(title=f"{doctype} {name} failed")
         reason = strip_html(str(e)).strip()[:500] or e.__class__.__name__
         frappe.db.set_value(
-            DOCTYPE,
+            doctype,
             name,
             "import_log",
             "FAILED: nothing was changed.\n\nReason: "
             + reason
-            + "\n\nCorrect the sheet if the reason points at it, then make a new Home Fashion "
-            "Importer and attach the sheet again.",
+            + "\n\nCorrect the sheet if the reason points at it, then make a new "
+            + doctype
+            + " and attach the sheet again.",
             update_modified=False,
         )
-        notify(name, f"Import {name} failed. Nothing was changed. Open it for the reason.")
+        notify(doctype, name, f"Import {name} failed. Nothing was changed. Open it for the reason.")
         return
 
     summary = (doc.import_log or "").split("\n", 1)[0]
-    notify(name, f"Import {name} is done. {summary}")
+    notify(doctype, name, f"Import {name} is done. {summary}")
 
 
-def notify(name, subject):
+def notify(doctype, name, subject):
     """Bell notification for the user who started the import. Never fails the job:
     the import itself is already committed (or rolled back) by now."""
     try:
@@ -77,7 +80,7 @@ def notify(name, subject):
                 "doctype": "Notification Log",
                 "for_user": frappe.session.user,
                 "type": "Alert",
-                "document_type": DOCTYPE,
+                "document_type": doctype,
                 "document_name": name,
                 "subject": subject,
             }
@@ -85,4 +88,4 @@ def notify(name, subject):
         frappe.db.commit()
     except Exception:  # noqa: BLE001 - a missing bell must not mark a finished import as failed
         frappe.db.rollback()
-        frappe.log_error(title=f"Home Fashion import {name}: notification failed")
+        frappe.log_error(title=f"{doctype} {name}: notification failed")

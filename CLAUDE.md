@@ -61,3 +61,11 @@ Tile label "Sales Persons" -> slug `sales-persons` -> file `public/help/sales-pe
   Type" and "Kiln Sheet Importer - Download Template". Copies, and the BEFORE versions for a rollback, live in
   `CoWork_Helper/sites/ardmore-kiln-download-2026-12-20/`.
 - Order matters: deploy this version first, then update the kiln import script and add the buttons.
+
+## Sold in the last 15 months or in stock (0.0.17, 21 Dec 2026)
+
+- `in_stock=2` on both downloads: items with stock, plus items on a Sales History line dated in the last 15 months
+  (the reporting period; Sales History starts 1 Oct 2025). Russell: Ardmore corrects only what affects the reports.
+- Both Download Template Client Scripts offer it as a third choice and the default. Update them on the site only AFTER
+  this version is deployed (the old api treats in_stock=2 as stock only). BEFORE copies live in
+  `CoWork_Helper/sites/ardmore-sold-or-stock-2026-12-21/`.

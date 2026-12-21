@@ -6,7 +6,8 @@ a copy of the dropdown lists from 29 Sep 2026. This builds the same workbook on 
 - no category  -> the template (two sample rows) with today's allowed values;
 - a category   -> every active Home or Fashion item with its current attributes, so
                   staff can correct them in Excel and upload the sheet back with the
-                  importer's Update Only ticked. in_stock=1 keeps only items with stock.
+                  importer's Update Only ticked. in_stock=1 keeps only items with stock;
+                  in_stock=2 also keeps items sold in the last 15 months.
                   Rows that look wrong are coloured yellow with the reason in a last
                   "check" column (the importer ignores columns it does not know).
 
@@ -21,7 +22,7 @@ import re
 from io import BytesIO
 
 import frappe
-from frappe.utils import cint, formatdate, nowdate
+from frappe.utils import add_months, cint, formatdate, nowdate
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -120,7 +121,11 @@ def _fill_items(ws, category, in_stock=0):
 
 
 def _current_items(category, fields, in_stock=0):
-    """The active items of this category that the user may read; in_stock=1 keeps those with stock."""
+    """The active items of this category that the user may read.
+
+    in_stock=1 keeps those with stock; in_stock=2 also keeps those sold in the last 15 months,
+    the period Ardmore reports on, so old items nobody reports on stay out of the sheet.
+    """
     filters = {"custom_category": category, "disabled": 0}
     if in_stock:
         # Stock in the user's own company (Ardmore), not the training company. get_all: only
@@ -132,7 +137,15 @@ def _current_items(category, fields, in_stock=0):
                 "in",
                 frappe.get_all("Warehouse", filters={"company": company}, pluck="name"),
             ]
-        filters["name"] = ["in", frappe.get_all("Bin", filters=bin_filters, pluck="item_code", distinct=True)]
+        codes = frappe.get_all("Bin", filters=bin_filters, pluck="item_code", distinct=True)
+        if in_stock == 2:
+            codes += frappe.get_all(
+                "Sales History",
+                filters={"posting_date": [">=", add_months(nowdate(), -15)], "item_code": ["is", "set"]},
+                pluck="item_code",
+                distinct=True,
+            )
+        filters["name"] = ["in", codes]
     # get_list, not get_all: the download shows only items this user may read.
     return frappe.get_list(
         "Item",
